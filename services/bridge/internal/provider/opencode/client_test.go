@@ -97,7 +97,8 @@ func TestProbeRejectsInvalidResponses(t *testing.T) {
 
 func TestLegacyDetectionWithoutListing(t *testing.T) {
 	c := mockClient(t, reply{"/api/info", 404, ""}, reply{"/global/health", 200, `{"healthy":true,"version":"1.2.3"}`})
-	list, err := c.Discover(t.Context(), t.TempDir())
+	catalog, id := approved(t, t.TempDir())
+	list, err := c.Discover(t.Context(), catalog, id)
 	if !errors.Is(err, ErrUnsupported) || list.Server.Version != "1.2.3" {
 		t.Fatal("expected generation 1 detection only")
 	}

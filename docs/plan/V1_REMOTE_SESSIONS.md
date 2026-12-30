@@ -202,7 +202,7 @@ Paths below refer to the runtime layout above. Each row includes its regression 
 | V1.02 | V1.01 | [Passed](../../documentation/transport.md#evidence-on-30-december-2026). Add the shared fixtures, Elysia loopback receiver, foreground Go sender and lost acknowledgement test described above. |
 | V1.03 | V1.02 | [Passed](../../documentation/connection.md#verification-on-30-december-2026). Negotiate the protocol, check heartbeats, reject frames from replaced connections and bound retries. Reject incompatible clients and delayed frames. |
 | V1.04 | V1.02 | [Passed](../../documentation/provider-matrix.md). Probe the OpenCode server generation and verify actual session enumeration in disposable projects. Record configured and bridge-owned server results separately. Publish the capability matrix and sanitized fixtures. |
-| V1.05 | V1.04 | Add local root configuration, project discovery and stable mapping. Test symlinks, aliases, revoked roots and duplicate titles. |
+| V1.05 | V1.04 | [Local checks passed](../../documentation/projects.md). Add local root configuration, project discovery and stable mapping. Test symlinks, aliases, revoked roots and duplicate titles. |
 | V1.06 | V1.05, V1.03 | Subscribe before snapshot, reconcile active runs, forms and permissions, then normalize filtered events. Test burst traffic, a lost sequence, a child completion and a pending request during reconnect. |
 | V1.07 | V1.02 | Define Drizzle identity and workspace records. After Dhyan's migration, implement Google sign-in, logout and account isolation. |
 | V1.08 | V1.07, V1.03 | Add pairing, single-machine enforcement, device credentials and revocation. Race two confirmations and replay an expired challenge. |

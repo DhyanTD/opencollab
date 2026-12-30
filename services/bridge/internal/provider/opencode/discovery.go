@@ -5,10 +5,10 @@ import (
 	"encoding/json"
 	"errors"
 	"net/url"
-	"os"
-	"path/filepath"
 	"strings"
 	"time"
+
+	"agent-bridge/internal/projects"
 )
 
 var ErrAmbiguous = errors.New("ambiguous OpenCode session or project")
@@ -35,17 +35,13 @@ type Listing struct {
 	Pages    int
 }
 
-func (c *Client) Discover(ctx context.Context, directory string) (Listing, error) {
-	canonical, err := filepath.EvalSymlinks(directory)
-	if err != nil || !filepath.IsAbs(directory) || directory != canonical {
-		return Listing{}, ErrAmbiguous
-	}
-	stat, err := os.Stat(directory)
-	if err != nil || !stat.IsDir() {
-		return Listing{}, ErrAmbiguous
-	}
+func (c *Client) Discover(ctx context.Context, catalog projects.Catalog, id string) (Listing, error) {
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
+	bound, err := catalog.Resolve(id)
+	if err != nil {
+		return Listing{}, err
+	}
 	server, err := c.Probe(ctx)
 	if err != nil {
 		return Listing{}, err
@@ -53,29 +49,30 @@ func (c *Client) Discover(ctx context.Context, directory string) (Listing, error
 	if !strings.HasPrefix(server.Version, "2.") {
 		return Listing{Server: server}, ErrUnsupported
 	}
-	return c.list(ctx, server, directory)
+	return c.list(ctx, server, bound)
 }
 
-func (c *Client) list(ctx context.Context, server ServerInfo, directory string) (Listing, error) {
+func (c *Client) list(ctx context.Context, server ServerInfo, bound projects.Binding) (Listing, error) {
 	list := Listing{Server: server}
-	ids := make(map[string]bool)
-	cursors := make(map[string]bool)
+	ids, cursors := make(map[string]bool), make(map[string]bool)
 	cursor := ""
 	for list.Pages < 256 {
+		directory, err := bound.Directory()
+		if err != nil {
+			return Listing{}, err
+		}
 		p, err := c.readPage(ctx, directory, cursor)
 		if err != nil {
 			return Listing{}, err
 		}
-		for _, s := range p.Data {
-			if strings.TrimSpace(s.ID) == "" || ids[s.ID] || s.ParentID != "" || s.Location.Directory != directory {
-				return Listing{}, ErrAmbiguous
-			}
-			ids[s.ID] = true
-			list.Sessions = append(list.Sessions, s)
+		if err := list.appendPage(p, ids, directory); err != nil {
+			return Listing{}, err
 		}
-		list.Pages++
 		cursor = p.Cursor.Next
 		if cursor == "" {
+			if _, err := bound.Directory(); err != nil {
+				return Listing{}, err
+			}
 			return list, nil
 		}
 		if cursors[cursor] || len(p.Data) == 0 {
@@ -84,6 +81,18 @@ func (c *Client) list(ctx context.Context, server ServerInfo, directory string) 
 		cursors[cursor] = true
 	}
 	return Listing{}, ErrResponse
+}
+
+func (list *Listing) appendPage(p page, ids map[string]bool, directory string) error {
+	for _, s := range p.Data {
+		if strings.TrimSpace(s.ID) == "" || ids[s.ID] || s.ParentID != "" || s.Location.Directory != directory {
+			return ErrAmbiguous
+		}
+		ids[s.ID] = true
+		list.Sessions = append(list.Sessions, s)
+	}
+	list.Pages++
+	return nil
 }
 
 func (c *Client) readPage(ctx context.Context, directory, cursor string) (page, error) {

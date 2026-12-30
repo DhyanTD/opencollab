@@ -20,7 +20,7 @@ func TestOpenCodeDiscovery(t *testing.T) {
 			if err != nil {
 				t.Fatal("missing disposable profile")
 			}
-			project := filepath.Join(home, "Store API")
+			project := filepath.Join(home, "approved", "Store API")
 			other := filepath.Join(home, "Admin web")
 			server := startDisposable(t, home)
 			ids := seedSessions(t, server.connect(t), project, other)
@@ -43,7 +43,7 @@ func seedSessions(t *testing.T, client *Client, project, other string) map[strin
 	t.Helper()
 	defer client.Close()
 	for _, dir := range []string{project, other} {
-		if os.Mkdir(dir, 0700) != nil {
+		if os.MkdirAll(dir, 0700) != nil {
 			t.Fatal("cannot create disposable project")
 		}
 	}
@@ -89,7 +89,8 @@ func createEmpty(t *testing.T, client *Client, project string) string {
 func verifyDiscovery(t *testing.T, server *disposableServer, project string, ids map[string]bool, ownership string) Listing {
 	t.Helper()
 	observer := server.connect(t)
-	list, err := observer.Discover(t.Context(), project)
+	catalog, id := approved(t, project)
+	list, err := observer.Discover(t.Context(), catalog, id)
 	observer.Close()
 	if err != nil {
 		t.Fatal(err)

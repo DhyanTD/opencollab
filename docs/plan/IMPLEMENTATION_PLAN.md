@@ -1,8 +1,8 @@
 # OpenConnect implementation plan
 
-**30 December 2026 · Approved scope · M2 started · Verified through V1.04**
+**30 December 2026 · Approved scope · M2 started · Verified through V1.05**
 
-[V1.01 and V1.02 passed](../../documentation/transport.md#evidence-on-30-december-2026). After a lost acknowledgement, the Go bridge delivered the same synthetic `AgentStarted` event twice. Elysia recorded one event and applied one state change. [V1.03 passed](../../documentation/connection.md#verification-on-30-december-2026) with a fresh handshake on reconnect. [V1.04 passed](../../documentation/provider-matrix.md) on two disposable OpenCode 2.3.2 servers. Next is V1.05, approved roots and project mapping.
+[V1.01 and V1.02 passed](../../documentation/transport.md#evidence-on-30-december-2026). After a lost acknowledgement, the Go bridge delivered the same synthetic `AgentStarted` event twice. Elysia recorded one event and applied one state change. [V1.03 passed](../../documentation/connection.md#verification-on-30-december-2026) with a fresh handshake on reconnect. [V1.04 passed](../../documentation/provider-matrix.md) on two disposable OpenCode 2.3.2 servers. [V1.05 passed local project checks](../../documentation/projects.md) for approved roots, stable identity and revocation. Next is V1.06, subscribing before the initial snapshot and reconciling provider state.
 
 The first useful phone demo comes later. On a laptop running three OpenCode sessions across two projects, answer a question in exactly one session from a phone. Switch networks before the receipt arrives. Verify the result against the laptop and confirm the other sessions continued untouched.
 
