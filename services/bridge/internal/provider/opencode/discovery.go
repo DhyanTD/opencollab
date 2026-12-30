@@ -14,8 +14,13 @@ import (
 var ErrAmbiguous = errors.New("ambiguous OpenCode session or project")
 
 type Session struct {
-	ID       string `json:"id"`
-	Title    string `json:"title"`
+	ID      string `json:"id"`
+	Title   string `json:"title"`
+	Outcome string `json:"outcome"`
+	Time    struct {
+		Busy int64 `json:"busy"`
+		Idle int64 `json:"idle"`
+	} `json:"time"`
 	ParentID string `json:"parentID"`
 	Location struct {
 		Directory string `json:"directory"`

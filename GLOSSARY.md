@@ -68,6 +68,12 @@ _Avoid_: Session
 **Session event**:
 A record of a change in a session, such as the start of a run. Repeating delivery of the record does not represent another change.
 
+**Session snapshot**:
+The agent's current account of a session, including its active run and any unanswered questions or permission requests.
+
+**Observation gap**:
+A period when the bridge may have missed changes in a session. The last observed state is stale until the bridge checks a fresh snapshot. A gap alone says nothing about how a run ended.
+
 **Event acknowledgement**:
 Confirmation that OpenConnect has recorded a sequence of session events without gaps. It says nothing about whether a run has finished.
 _Avoid_: Command receipt
