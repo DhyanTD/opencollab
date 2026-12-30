@@ -7,6 +7,8 @@ import (
 	"maps"
 	"os"
 	"testing"
+	"testing/synctest"
+	"time"
 )
 
 type sample struct {
@@ -55,13 +57,13 @@ func TestFixtures(t *testing.T) {
 func TestReplay(t *testing.T) {
 	frame := fixture(t, "started.json")
 	calls := 0
-	err := Deliver(frame, func(body []byte) ([]byte, error) {
+	err := Deliver(frame, func(machine string, body []byte) ([]byte, error) {
 		calls++
-		if !bytes.Equal(body, frame) {
+		if machine != "m_1" || !bytes.Equal(body, frame) {
 			t.Fatal("event changed")
 		}
 		if calls == 1 {
-			return nil, ErrAckLost
+			return nil, ErrRetry
 		}
 		return []byte(`{"version":1,"type":"Ack","eventId":"evt_1","streamId":"A_1","through":1}`), nil
 	})
@@ -71,7 +73,7 @@ func TestReplay(t *testing.T) {
 }
 
 func TestRejectMalformed(t *testing.T) {
-	err := Deliver(fixture(t, "malformed.txt"), func([]byte) ([]byte, error) {
+	err := Deliver(fixture(t, "malformed.txt"), func(string, []byte) ([]byte, error) {
 		t.Fatal("malformed input sent")
 		return nil, nil
 	})
@@ -80,19 +82,39 @@ func TestRejectMalformed(t *testing.T) {
 	}
 }
 
-func TestStopAfterOneRetry(t *testing.T) {
-	calls := 0
-	err := Deliver(fixture(t, "started.json"), func([]byte) ([]byte, error) {
-		calls++
-		return nil, ErrAckLost
+func TestRetryBudget(t *testing.T) {
+	frame := fixture(t, "started.json")
+	synctest.Test(t, func(t *testing.T) {
+		var attempts []time.Time
+		err := Deliver(frame, func(string, []byte) ([]byte, error) {
+			attempts = append(attempts, time.Now())
+			return nil, ErrRetry
+		})
+		if len(attempts) != 4 || !errors.Is(err, ErrRetry) {
+			t.Fatal("expected four attempts")
+		}
+		for i, limit := range []time.Duration{250 * time.Millisecond, 500 * time.Millisecond, time.Second} {
+			delay := attempts[i+1].Sub(attempts[i])
+			if delay < limit/2 || delay > limit {
+				t.Errorf("delay %v outside jitter window", delay)
+			}
+		}
 	})
-	if calls != 2 || !errors.Is(err, ErrAckLost) {
-		t.Fatal("expected two attempts and a lost acknowledgement")
+}
+
+func TestPermanentFailure(t *testing.T) {
+	attempts := 0
+	err := Deliver(fixture(t, "started.json"), func(string, []byte) ([]byte, error) {
+		attempts++
+		return nil, errors.New("permanent")
+	})
+	if err == nil || attempts != 1 {
+		t.Fatal("unexpected retry")
 	}
 }
 
 func TestWrongAck(t *testing.T) {
-	err := Deliver(fixture(t, "started.json"), func([]byte) ([]byte, error) {
+	err := Deliver(fixture(t, "started.json"), func(string, []byte) ([]byte, error) {
 		return []byte(`{"version":1,"type":"Ack","eventId":"evt_1","streamId":"B_1","through":1}`), nil
 	})
 	if err == nil {

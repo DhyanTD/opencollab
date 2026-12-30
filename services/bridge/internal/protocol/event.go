@@ -3,6 +3,7 @@ package protocol
 import (
 	"encoding/json"
 	"errors"
+	"math/rand/v2"
 	"regexp"
 	"time"
 )
@@ -47,19 +48,29 @@ type ack struct {
 	Through  int64  `json:"through"`
 }
 
-var ErrAckLost = errors.New("acknowledgement lost")
+var ErrRetry = errors.New("temporary connection failure")
 
-func Deliver(frame []byte, exchange func([]byte) ([]byte, error)) error {
+func retryDelay(attempt int) time.Duration {
+	limit := (250 * time.Millisecond) << attempt
+	return limit/2 + rand.N(limit/2)
+}
+
+func Deliver(frame []byte, exchange func(string, []byte) ([]byte, error)) error {
 	var event Start
 	if json.Unmarshal(frame, &event) != nil || !event.valid() {
 		return errors.New("invalid start event")
 	}
-	reply, err := exchange(frame)
-	if errors.Is(err, ErrAckLost) {
-		reply, err = exchange(frame)
-	}
-	if err != nil {
-		return err
+	var reply []byte
+	for attempt := range 4 {
+		var err error
+		reply, err = exchange(event.MachineID, frame)
+		if err == nil {
+			break
+		}
+		if attempt == 3 || !errors.Is(err, ErrRetry) {
+			return err
+		}
+		time.Sleep(retryDelay(attempt))
 	}
 	var got ack
 	expected := ack{1, "Ack", event.EventID, event.StreamID, event.Sequence}

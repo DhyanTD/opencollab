@@ -23,11 +23,11 @@ pnpm test
 pnpm test:transport
 ```
 
-The last command builds a temporary Go executable and runs Elysia on `127.0.0.1` with an OS-selected port. It gives the bridge the port, a per-test bearer credential, and a synthetic event through standard input. Only use this setup with fixtures. The bridge opens `/v1/ws/bridge` and sends the event as a text frame. The receiver caps incoming messages at 8 KiB.
+The last command builds a temporary Go executable and runs Elysia on `127.0.0.1` with an OS-selected port. It gives the bridge the port, a per-test bearer credential, and a synthetic event through standard input. Only use this setup with fixtures. The bridge opens `/v1/ws/bridge`, completes the [V1.03 handshake](connection.md) and sends the event inside a generation-bound text frame. The receiver caps incoming messages at 8 KiB.
 
-The receiver checks the credential before upgrading and binds the event to one machine, project, session and stream. It accepts one start at sequence 1. On the first valid delivery the test closes the connection with code 4001 after recording the event. The bridge reconnects once, sends the same bytes and checks the acknowledgement version, type, event ID, stream ID and sequence.
+The receiver checks the credential before upgrading and binds the event to one machine, project, session and stream. It accepts one start at sequence 1. On the first valid delivery the test closes the connection with code 4001 after recording the event. The bridge reconnects, sends the same event under a new generation and checks the acknowledgement generation, version, type, event ID, stream ID and sequence.
 
-A changed event using the same ID or a different event using the same sequence returns `Conflict`. Invalid frames, a gap or another session return `Rejected`. A bad credential returns HTTP 401. These failures leave all counters unchanged.
+A changed event using the same ID or a different event using the same sequence returns `Conflict`. Invalid events, a gap or another session return `Rejected`. A bad credential returns HTTP 401. These failures leave all counters unchanged.
 
 Expected success output is a single result line.
 

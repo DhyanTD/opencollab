@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { ready } from "@repo/event-schema";
+import { hello, heartbeat } from "@repo/event-schema/fixtures/v1/connection.json";
 import event from "@repo/event-schema/fixtures/v1/started.json";
 import { StartProjection } from "../src/projection";
 import { receiver } from "../src/receiver";
@@ -19,26 +21,25 @@ async function run(command: string[], timeout: number, input = "") {
     throw new Error(input ? "Bridge exchange failed" : "Go build failed");
 }
 
-async function probe(port: number, credential: string, frame: string) {
-  const socket = new WebSocket(`ws://127.0.0.1:${port}/v1/ws/bridge`, {
-    headers: { Authorization: `Bearer ${credential}` },
+function request(socket: WebSocket, frame: object) {
+  return new Promise<object>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("Probe timeout")), 3000);
+    const send = () => socket.send(JSON.stringify(frame));
+    socket.onmessage = ({ data }) => {
+      clearTimeout(timer);
+      try {
+        resolve(JSON.parse(String(data)));
+      } catch {
+        reject(new Error("Invalid probe response"));
+      }
+    };
+    socket.onclose = socket.onerror = () => {
+      clearTimeout(timer);
+      reject(new Error("Probe failed"));
+    };
+    if (socket.readyState === WebSocket.OPEN) send();
+    else socket.onopen = send;
   });
-  try {
-    return await new Promise<string>((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error("Probe timeout")), 3000);
-      socket.onopen = () => socket.send(frame);
-      socket.onmessage = ({ data }) => {
-        clearTimeout(timer);
-        resolve(String(data));
-      };
-      socket.onclose = socket.onerror = () => {
-        clearTimeout(timer);
-        reject(new Error("Probe failed"));
-      };
-    });
-  } finally {
-    socket.close();
-  }
 }
 
 async function checkRejections(port: number, credential: string) {
@@ -47,13 +48,34 @@ async function checkRejections(port: number, credential: string) {
     signal: AbortSignal.timeout(3000),
   });
   assert.equal(response.status, 401);
+  const socket = new WebSocket(`ws://127.0.0.1:${port}/v1/ws/bridge`, {
+    headers: { Authorization: `Bearer ${credential}` },
+  });
+  try {
+    const reply = await request(socket, hello);
+    assert(ready.Check(reply));
+    const { generation } = reply;
+    const beat = { ...heartbeat, generation };
+    assert.deepEqual(await request(socket, beat), beat);
+    await checkEvents(socket, generation);
+  } finally {
+    socket.close();
+  }
+}
+
+async function checkEvents(socket: WebSocket, generation: string) {
+  const header = { version: 1, generation };
+  const send = (patch: object) =>
+    request(socket, {
+      ...header,
+      type: "Event",
+      event: { ...event, ...patch },
+    });
   for (const patch of [{ runId: "other" }, { eventId: "other" }]) {
-    const reply = await probe(port, credential, JSON.stringify({ ...event, ...patch }));
-    assert.deepEqual(JSON.parse(reply), { type: "Conflict" });
+    assert.deepEqual(await send(patch), { ...header, type: "Conflict" });
   }
   for (const patch of [{ version: 2 }, { sessionId: undefined }, { machineId: "other" }]) {
-    const reply = await probe(port, credential, JSON.stringify({ ...event, ...patch }));
-    assert.deepEqual(JSON.parse(reply), { type: "Rejected" });
+    assert.deepEqual(await send(patch), { ...header, type: "Rejected" });
   }
 }
 
