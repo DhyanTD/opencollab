@@ -1,0 +1,14 @@
+[
+  { "name": "original", "patch": {}, "valid": true },
+  { "name": "optional field", "patch": { "attempt": 2 }, "valid": true },
+  { "name": "missing session", "omit": "sessionId", "valid": false },
+  { "name": "blank ID", "patch": { "eventId": " " }, "valid": false },
+  { "name": "invalid version", "patch": { "version": 2 }, "valid": false },
+  { "name": "unexpected action", "patch": { "type": "SendPrompt" }, "valid": false },
+  { "name": "invalid state", "patch": { "payload": { "state": "idle" } }, "valid": false },
+  { "name": "invalid time", "patch": { "occurredAt": "2026-02-31T12:00:00Z" }, "valid": false },
+  { "name": "zero", "patch": { "sequence": 0 }, "valid": false },
+  { "name": "fraction", "patch": { "sequence": 1.5 }, "valid": false },
+  { "name": "unsafe integer", "patch": { "sequence": 9007199254740992 }, "valid": false },
+  { "name": "missing payload", "omit": "payload", "valid": false }
+]

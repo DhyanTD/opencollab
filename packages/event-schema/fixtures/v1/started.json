@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "type": "AgentStarted",
+  "eventId": "evt_1",
+  "machineId": "m_1",
+  "projectId": "store",
+  "sessionId": "A",
+  "runId": "run_7",
+  "streamId": "A_1",
+  "sequence": 1,
+  "occurredAt": "2026-12-30T10:00:00Z",
+  "payload": { "state": "running" }
+}

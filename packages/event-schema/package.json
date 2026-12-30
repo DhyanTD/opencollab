@@ -1,0 +1,24 @@
+{
+  "name": "@repo/event-schema",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./fixtures/v1/*": "./fixtures/v1/*"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@sinclair/typebox": "0.34.52"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@types/bun": "1.5.0",
+    "eslint": "^9.39.1",
+    "typescript": "5.9.2"
+  }
+}
