@@ -27,6 +27,12 @@ _Avoid_: Project
 A working directory within an approved root where a developer can start or attach to coding sessions.
 _Avoid_: Approved root
 
+**Project binding**:
+The link between a project on one machine and the directory the developer selected. Aliases for the same directory share a binding. Renaming or replacing the directory requires a new selection.
+
+**Project label**:
+The name a developer allows OpenConnect to display for a project. Labels may repeat and cannot identify a project.
+
 **Provider instance**:
 One configured connection to a coding agent on a machine. Two accounts using the same agent can be separate instances.
 _Avoid_: Provider name

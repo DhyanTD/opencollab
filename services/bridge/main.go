@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 
+	"agent-bridge/internal/projects"
 	"agent-bridge/internal/protocol"
 	"agent-bridge/internal/transport"
 )
@@ -17,6 +18,17 @@ type proof struct {
 }
 
 func main() {
+	if len(os.Args) > 1 {
+		if len(os.Args) != 3 || os.Args[1] != "projects" {
+			fmt.Fprintln(os.Stderr, "usage: bridge projects CONFIG")
+			os.Exit(2)
+		}
+		if err := listProjects(os.Args[2], os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	var p proof
 	err := json.NewDecoder(io.LimitReader(os.Stdin, 8192)).Decode(&p)
 	if err != nil || p.Port == 0 || p.Credential == "" {
@@ -28,4 +40,13 @@ func main() {
 		fmt.Fprintln(os.Stderr, "transport proof failed")
 		os.Exit(1)
 	}
+}
+
+func listProjects(path string, out io.Writer) error {
+	catalog := projects.Catalog{ConfigPath: path}
+	list, err := catalog.List()
+	if err != nil {
+		return err
+	}
+	return json.NewEncoder(out).Encode(list)
 }
