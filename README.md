@@ -1,108 +1,34 @@
-# Turborepo starter
+# OpenConnect
 
-This Turborepo starter is maintained by the Turborepo core team.
+The first working connection tests how a Go bridge reports a run to an Elysia receiver. The test uses a synthetic session and an in-memory receiver on loopback.
 
-## Using this example
+See the [setup and replay checks](documentation/transport.md) and the [implementation plan](docs/plan/IMPLEMENTATION_PLAN.md).
 
-Run the following command:
+## Local development
 
-```sh
-npx create-turbo@latest
-```
-
-## What's inside?
-
-This Turborepo includes the following packages/apps:
-
-### Apps and Packages
-
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+Run these commands at the repository root with pnpm 9.0.0, Bun 1.5.0, Go 1.26.2 or newer and Node.js 20.9 or newer. Use Node.js 22 or newer if you enforce dependency engine requirements.
 
 ```sh
-cd my-turborepo
-turbo build
+pnpm install --frozen-lockfile
+pnpm test
+pnpm test:transport
+pnpm check-types
+pnpm lint
+pnpm build
 ```
 
-Without global `turbo`, use your package manager:
+Run `pnpm --filter web dev` for the Next.js starter. The transport test starts and stops its own API process and bridge. It needs no database, provider CLI or login.
 
-```sh
-cd my-turborepo
-npx turbo build
-pnpm dlx turbo build
-pnpm exec turbo build
-```
+## Repository layout
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo build --filter=docs
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
-
-### Develop
-
-To develop all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo dev
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo dev
-pnpm exec turbo dev
-pnpm exec turbo dev
-```
-
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
+| Path | Purpose |
+| --- | --- |
+| `apps/api` | Elysia WebSocket receiver on Bun |
+| `apps/web` | Next.js starter |
+| `services/bridge` | Independent Go module |
+| `packages/event-schema` | Event validator and shared fixtures |
+| `packages/ui` | Shared React components |
+| `packages/eslint-config`, `packages/typescript-config` | Workspace tooling |
 
 ### Remote Caching
 
@@ -116,16 +42,13 @@ By default, Turborepo will cache locally. To enable Remote Caching you will need
 With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
 
 ```sh
-cd my-turborepo
 turbo login
 ```
 
 Without global `turbo`, use your package manager:
 
 ```sh
-cd my-turborepo
 npx turbo login
-pnpm exec turbo login
 pnpm exec turbo login
 ```
 
@@ -143,7 +66,6 @@ Without global `turbo`:
 
 ```sh
 npx turbo link
-pnpm exec turbo link
 pnpm exec turbo link
 ```
 

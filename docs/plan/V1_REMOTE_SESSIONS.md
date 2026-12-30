@@ -198,8 +198,8 @@ Paths below refer to the runtime layout above. Each row includes its regression 
 
 | ID | Depends on | Change and proof |
 | --- | --- | --- |
-| V1.01 | None | Reconcile root tooling, pinned versions and starter build. Record reproducible commands and outstanding setup failures. |
-| V1.02 | V1.01 | Add the shared fixtures, Elysia loopback receiver, foreground Go sender and lost acknowledgement test described above. |
+| V1.01 | None | [Passed](../../documentation/transport.md#evidence-on-30-december-2026). Reconcile root tooling, pinned versions and starter build. Record reproducible commands and outstanding setup failures. |
+| V1.02 | V1.01 | [Passed](../../documentation/transport.md#evidence-on-30-december-2026). Add the shared fixtures, Elysia loopback receiver, foreground Go sender and lost acknowledgement test described above. |
 | V1.03 | V1.02 | Add protocol negotiation, heartbeat, connection generations and bounded reconnect. Reject incompatible clients and delayed frames. |
 | V1.04 | V1.02 | Probe the OpenCode server generation and verify actual session enumeration in disposable projects. Record configured and bridge-owned server results separately. Publish the capability matrix and sanitized fixtures. |
 | V1.05 | V1.04 | Add local root configuration, project discovery and stable mapping. Test symlinks, aliases, revoked roots and duplicate titles. |

@@ -1,6 +1,6 @@
 # OpenConnect implementation plan
 
-**30 December 2026 · Approved scope · All implementation tasks open**
+**30 December 2026 · Approved scope · V1.01 and V1.02 verified**
 
 [V1.01 and V1.02 passed](../../documentation/transport.md#evidence-on-30-december-2026). After a lost acknowledgement, the Go bridge delivered the same synthetic `AgentStarted` event twice. Elysia recorded one event and applied one state change. [V1.03](V1_REMOTE_SESSIONS.md#pull-request-backlog) remains open for protocol negotiation, heartbeat, connection generations and bounded reconnect.
 
@@ -18,7 +18,7 @@ The first useful phone demo comes later. On a laptop running three OpenCode sess
 
 For V1.04 through V1.06 and V2.03 through V2.07, use the [provider bridge implementation guide](PROVIDER_BRIDGE.md). It maps T3 Code's local adapter calls to OpenConnect tasks and distinguishes reading history, resuming a conversation and controlling a live run. Keep the first Go-to-Elysia transport proof independent of all three providers.
 
-Each row in a release backlog is a proposed pull request. The dependency column identifies earlier rows. Independent work can start once those rows pass. A release gate requires **every row in its release**. Record observed evidence with the task ID. No application build, provider action or release gate has been verified by this planning exercise.
+Each row in a release backlog is a proposed pull request. The dependency column identifies earlier rows. Independent work can start once those rows pass. A release gate requires **every row in its release**. Record observed evidence with the task ID. The transport proof covers a synthetic session. Provider actions and release gates remain unverified.
 
 ### Which decisions apply
 

@@ -46,6 +46,13 @@ _Avoid_: Run resume
 One unit of work in a session. A follow-up can start a new run in the same conversation.
 _Avoid_: Session
 
+**Session event**:
+A record of a change in a session, such as the start of a run. Repeating delivery of the record does not represent another change.
+
+**Event acknowledgement**:
+Confirmation that OpenConnect has recorded a sequence of session events without gaps. It says nothing about whether a run has finished.
+_Avoid_: Command receipt
+
 **Question**:
 A request for information the agent needs to continue a run.
 

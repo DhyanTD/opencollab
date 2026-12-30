@@ -6,7 +6,10 @@
     "dev": "turbo run dev",
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
-    "check-types": "turbo run check-types"
+    "check-types": "turbo run check-types",
+    "test": "turbo run test && pnpm test:bridge",
+    "test:bridge": "cd services/bridge && go test -count=1 ./...",
+    "test:transport": "bun apps/api/test/transport.ts"
   },
   "devDependencies": {
     "prettier": "^3.7.4",
