@@ -50,7 +50,7 @@ type ack struct {
 
 var ErrRetry = errors.New("temporary connection failure")
 
-func retryDelay(attempt int) time.Duration {
+func RetryDelay(attempt int) time.Duration {
 	limit := (250 * time.Millisecond) << attempt
 	return limit/2 + rand.N(limit/2)
 }
@@ -70,7 +70,7 @@ func Deliver(frame []byte, exchange func(string, []byte) ([]byte, error)) error 
 		if attempt == 3 || !errors.Is(err, ErrRetry) {
 			return err
 		}
-		time.Sleep(retryDelay(attempt))
+		time.Sleep(RetryDelay(attempt))
 	}
 	var got ack
 	expected := ack{1, "Ack", event.EventID, event.StreamID, event.Sequence}

@@ -2,6 +2,7 @@ package opencode
 
 import (
 	"encoding/json"
+	"net/http"
 	"net/url"
 	"slices"
 	"strings"
@@ -95,5 +96,61 @@ func TestRejectForeignRequests(t *testing.T) {
 		if err := c.requests(t.Context(), "ses_first", "form", map[string]string{}); err != ErrAmbiguous {
 			t.Fatal("foreign request accepted")
 		}
+	}
+}
+
+func TestExecutionOutcomes(t *testing.T) {
+	for outcome, want := range map[string]string{"succeeded": "completed", "failed": "failed", "interrupted": "stopped"} {
+		catalog, id := approved(t, t.TempDir())
+		bound, err := catalog.Resolve(id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		c := mockClient(t, reply{"/api/session/a/form", 200, `{"data":[]}`}, reply{"/api/session/a/permission", 200, `{"data":[]}`})
+		session := Session{ID: "a", Outcome: outcome}
+		session.Time.Busy = 10
+		session.Time.Idle = 20
+		result, err := c.sessionStatus(t.Context(), bound, session, "")
+		if err != nil || result.state() != want {
+			t.Fatal("wrong terminal state")
+		}
+		var events []Change
+		o := recorder(&events)
+		for _, state := range []status{{active: true, busy: 10}, result, result} {
+			if err := o.reconcile(snapshot{"a": state}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if len(events) != 3 || events[2].Type != "RunFinished" || events[2].RunID == "" || events[2].RunID != events[1].RunID {
+			t.Fatal("mismatched run identity")
+		}
+	}
+}
+
+func TestProviderInstanceScopesIdentity(t *testing.T) {
+	var events []Change
+	o := recorder(&events)
+	first := o.sessionID("same")
+	o.instance = "other"
+	if first == o.sessionID("same") {
+		t.Fatal("mixed provider instances")
+	}
+}
+
+func TestRevokeObservationBeforePermissionRead(t *testing.T) {
+	dir := t.TempDir()
+	catalog, id := approved(t, dir)
+	bound, err := catalog.Resolve(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := mockClient(t, reply{"/api/session/a/form", 200, `{"data":[]}`})
+	transport := c.http.Transport
+	c.http.Transport = roundTrip(func(req *http.Request) (*http.Response, error) {
+		revoke(t, catalog)
+		return transport.RoundTrip(req)
+	})
+	if _, err := c.sessionStatus(t.Context(), bound, Session{ID: "a"}, ""); err == nil {
+		t.Fatal("continued beyond revocation")
 	}
 }
