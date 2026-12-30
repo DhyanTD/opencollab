@@ -1,0 +1,89 @@
+# OpenConnect
+
+OpenConnect lets developers supervise coding agents and act on specific sessions while away from their machines.
+
+## Language
+
+### Machines and sessions
+
+**Bridge**:
+The local part of OpenConnect that connects a developer's machine to their coding agents.
+
+**Machine**:
+A paired installation of the bridge. A developer can have several projects on one machine.
+
+**Approved root**:
+A parent directory the developer has selected on a machine for project discovery.
+_Avoid_: Project
+
+**Project**:
+A working directory within an approved root where a developer can start or attach to coding sessions.
+_Avoid_: Approved root
+
+**Session**:
+A continuing conversation with a coding agent in a project. Two sessions in the same project can have the same title and different histories.
+_Avoid_: Run, task
+
+**Attached session**:
+A session the developer started independently and later connected to OpenConnect.
+
+**Managed session**:
+A session the bridge started at the developer's request.
+
+**Run**:
+One unit of work in a session. A follow-up can start a new run in the same conversation.
+_Avoid_: Session
+
+**Question**:
+A request for information the agent needs to continue a run.
+
+**Tool permission request**:
+A request for a decision about a specific operation the agent wants to perform.
+_Avoid_: Question, workflow approval
+
+**One-time approval**:
+The owner's consent to one pending tool operation under the agent's local rules. A repeat of the same operation requires a separate decision if the agent asks again.
+
+**Follow-up**:
+A new instruction in an existing session, separate from an answer to an open question.
+
+**Filtered history**:
+The parts of a session's conversation that the project allows OpenConnect to keep after sensitive content has been removed.
+_Avoid_: Full transcript
+
+**Retention policy**:
+The rule that determines whether OpenConnect keeps filtered history until manual deletion or removes it after a set period. The original conversation on the developer's machine has its own lifetime.
+
+### Shared sessions
+
+**Viewer**:
+A participant who can read the parts of a session the owner has shared.
+
+**Reviewer**:
+A participant who can inspect shared changes, comment and request revisions.
+
+**Active controller**:
+The one participant currently authorized to direct a shared session. Control of one session gives no authority over another.
+_Avoid_: Owner, reviewer
+
+**Control transfer**:
+A handoff of the right to direct a session from one participant to another.
+
+### Workflows
+
+**Workflow template**:
+A reusable definition of the work, dependencies and decisions needed to complete a task.
+
+**Workflow execution**:
+One instance of a workflow using a specific template version. It can involve several agents and sessions.
+_Avoid_: Session run
+
+**Step**:
+A unit of work or a decision within a workflow.
+
+**Attempt**:
+One try at completing a step. Retrying a failed step creates another attempt in the same workflow execution.
+
+**Workflow approval**:
+A person's decision to let a workflow proceed past a review point for a specific result.
+_Avoid_: Tool permission
