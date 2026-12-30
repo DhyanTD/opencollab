@@ -2,9 +2,11 @@
 
 [Implementation plan](IMPLEMENTATION_PLAN.md) · [V1 OpenCode](V1_REMOTE_SESSIONS.md#discovery-and-capability-evidence) · [V2 Codex and Claude Code](V2_COLLABORATION.md#provider-experiments)
 
-**First proof for V1.04.** Connect to a configured local OpenCode server. Find two sessions in the same approved project, observe an actual pending question in A and answer only A. Disconnect the bridge. Both conversations must remain intact and B must keep running.
+**V1.04 discovery.** [OpenCode 2.3.2 passed the listing and restart tests](../../documentation/provider-matrix.md) on configured and bridge-owned disposable servers. The test used empty sessions. Live attachment and replies remain unverified.
 
-This guide traces the sibling `t3code` checkout at [`111110658a40`](https://github.com/pingdotgg/t3code/tree/111110658a40ece0694121e4a67208e11aba13d5). Links point to that revision. The observations come from source and tests. The Go designs are proposals. No live provider support has been verified.
+**Open live-session proof (V1.06 and V1.14).** Connect to a configured local OpenCode server. Find two sessions in the same approved project, observe an actual pending question in A and answer only A. Disconnect the bridge. Both conversations must remain intact and B must keep running.
+
+This guide traces the sibling `t3code` checkout at [`111110658a40`](https://github.com/pingdotgg/t3code/tree/111110658a40ece0694121e4a67208e11aba13d5). Links point to that revision. The observations come from source and tests. The capability matrix records which Go operations have been verified against a running provider.
 
 ## Where each call runs
 

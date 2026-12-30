@@ -1,0 +1,4 @@
+{
+  "data": [{"id":"ses_second","title":"Review","location":{"directory":"/example/Store API"}}],
+  "cursor": {"previous":"page-1","next":"page-3"}
+}

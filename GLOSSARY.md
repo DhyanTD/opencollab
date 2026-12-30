@@ -31,6 +31,12 @@ _Avoid_: Approved root
 One configured connection to a coding agent on a machine. Two accounts using the same agent can be separate instances.
 _Avoid_: Provider name
 
+**Server ownership**:
+Who started a provider server and can shut it down. The bridge may stop a server it started. Creating a conversation on someone else's server leaves ownership unchanged.
+
+**Session discovery**:
+Finding existing conversations in a project and distinguishing them even when they share a title. Discovery alone gives no evidence that a conversation can receive a reply.
+
 **Session**:
 A continuing conversation with a coding agent in a project. Two sessions in the same project can have the same title and different histories.
 _Avoid_: Run, task
