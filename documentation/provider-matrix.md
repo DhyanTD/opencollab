@@ -6,19 +6,20 @@ The Go probe in `services/bridge/internal/provider/opencode` reads the running s
 
 ## Verification on 30 December 2026
 
-Dhyan ran `pnpm test:opencode` on Linux amd64. Both disposable servers reported OpenCode 2.3.2 through authenticated loopback HTTP. The harness created three empty sessions on each server before discovery. Two shared the title `Review` under Store API. The third belonged to Admin web. Each row required two matching IDs, zero cross-project results and unchanged IDs after a server restart with the same profile.
+Dhyan ran `pnpm test:opencode` on Linux amd64. Both disposable servers reported OpenCode 2.3.2 through authenticated loopback HTTP. The discovery test created three empty sessions on each server before discovery. Two shared the title `Review` under Store API. The third belonged to Admin web. Each row required two matching IDs, zero cross-project results and unchanged IDs after a server restart with the same profile.
 
 | Test trace | Server owner | Session origin | Observed receipt | Sanitized fixtures |
 | --- | --- | --- | --- | --- |
 | `TestOpenCodeDiscovery/configured` | External test harness | Pre-existing test sessions | Passed. Two sessions in three pages before and after restart. One excluded. The same server answered after the observer disconnected. | [Info and pages](../services/bridge/internal/provider/opencode/testdata) |
 | `TestOpenCodeDiscovery/bridge-owned` | Bridge test process | Pre-existing test sessions | Passed. Two sessions in three pages before and after restart. One excluded. The bridge stopped its own child. | [Info and pages](../services/bridge/internal/provider/opencode/testdata) |
 
-The fixtures reproduce the response shape with synthetic IDs, paths, cursors and PID. The third page is empty. The [wrong-project fixture](../services/bridge/internal/provider/opencode/testdata/other.json) simulates a broken directory filter. The client rejects the entire result, including earlier pages.
+The discovery fixtures reproduce the response shape with synthetic IDs, paths, cursors and PID. The third page is empty. The [wrong-project fixture](../services/bridge/internal/provider/opencode/testdata/other.json) simulates a broken directory filter. The client rejects the entire result, including earlier pages.
 
 | Capability | Configured | Bridge-owned |
 | --- | --- | --- |
 | Detect 2.x and list existing root sessions | Verified | Verified |
-| Subscribe to a live run or reconcile gaps | Unverified | Unverified |
+| [Observe a pending form across a stream gap](observation.md) | Verified | Verified |
+| Observe an active model run or permission request | Fixture only | Fixture only |
 | Answer a form or decide a permission | Unverified | Unverified |
 | Follow up, interrupt or resume | Unverified | Unverified |
 | Create a managed session from OpenConnect | Unverified | Unverified |

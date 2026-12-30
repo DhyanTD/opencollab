@@ -9,7 +9,7 @@
     "check-types": "turbo run check-types",
     "test": "turbo run test && pnpm test:bridge",
     "test:bridge": "cd services/bridge && go test -count=1 ./...",
-    "test:opencode": "cd services/bridge && OPENCONNECT_TEST_OPENCODE=1 go test -v -count=1 -timeout=2m -run '^TestOpenCodeDiscovery$' ./internal/provider/opencode",
+    "test:opencode": "cd services/bridge && OPENCONNECT_TEST_OPENCODE=1 go test -v -count=1 -timeout=2m -run '^TestOpenCode(Discovery|Observation)$' ./internal/provider/opencode",
     "test:transport": "bun apps/api/test/transport.ts"
   },
   "devDependencies": {

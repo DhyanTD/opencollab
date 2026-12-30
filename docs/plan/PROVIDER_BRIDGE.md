@@ -4,7 +4,9 @@
 
 **V1.04 discovery.** [OpenCode 2.3.2 passed the listing and restart tests](../../documentation/provider-matrix.md) on configured and bridge-owned disposable servers. The test used empty sessions. Live attachment and replies remain unverified.
 
-**Open live-session proof (V1.06 and V1.14).** Connect to a configured local OpenCode server. Find two sessions in the same approved project, observe an actual pending question in A and answer only A. Disconnect the bridge. Both conversations must remain intact and B must keep running.
+**V1.06 observation.** [The local observer](../../documentation/observation.md) kept one pending form across a stream reconnect on each disposable server. Execution and permission state have fixture coverage.
+
+**Open live-session proof (V1.14).** Connect to a configured local OpenCode server. Find two sessions in the same approved project, observe an actual pending question in A and answer only A. Disconnect the bridge. Both conversations must remain intact and B must keep running.
 
 This guide traces the sibling `t3code` checkout at [`111110658a40`](https://github.com/pingdotgg/t3code/tree/111110658a40ece0694121e4a67208e11aba13d5). Links point to that revision. The observations come from source and tests. The capability matrix records which Go operations have been verified against a running provider.
 

@@ -31,3 +31,18 @@ func TestProjectListKeepsLocalPathsPrivate(t *testing.T) {
 		t.Fatal("invalid public project")
 	}
 }
+
+func TestObserveNeedsLocalProject(t *testing.T) {
+	var out bytes.Buffer
+	for _, args := range [][]string{
+		{"observe", "private-config", "project", "local", "65536"},
+		{"observe", "private-config", "project", "local", "0"},
+		{"observe", "private-config", "project", "local", "1234"},
+		{"observe", "private-config"},
+	} {
+		err := localCommand(args, &out)
+		if err == nil || out.Len() != 0 || bytes.Contains([]byte(err.Error()), []byte("private-config")) {
+			t.Fatal("unsafe command output")
+		}
+	}
+}
