@@ -20,6 +20,10 @@ _Avoid_: Project
 A working directory within an approved root where a developer can start or attach to coding sessions.
 _Avoid_: Approved root
 
+**Provider instance**:
+One configured connection to a coding agent on a machine. Two accounts using the same agent can be separate instances.
+_Avoid_: Provider name
+
 **Session**:
 A continuing conversation with a coding agent in a project. Two sessions in the same project can have the same title and different histories.
 _Avoid_: Run, task
@@ -29,6 +33,14 @@ A session the developer started independently and later connected to OpenConnect
 
 **Managed session**:
 A session the bridge started at the developer's request.
+
+**Imported history**:
+A record of past activity in a conversation started elsewhere. It gives no indication that the agent is still running or can receive instructions.
+_Avoid_: Live attachment
+
+**Conversation resume**:
+Reopening a saved conversation with its existing identity and context. A new run can follow even if the previous run ended.
+_Avoid_: Run resume
 
 **Run**:
 One unit of work in a session. A follow-up can start a new run in the same conversation.

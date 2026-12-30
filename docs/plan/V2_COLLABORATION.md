@@ -36,7 +36,9 @@ Lift the V1 active-machine limit after recording the owning installation, worksp
 
 ## Provider experiments
 
-Give every adapter the same discover, snapshot, subscribe, capabilities and execute tests. Keep version-specific translations on the machine. For each operation record provider version, adapter version, OS, session origin, proof fixture, observed response and any limitation in `documentation/provider-matrix.md`.
+Use the [provider bridge guide](PROVIDER_BRIDGE.md) for source references, local protocols and failure tests. Give every adapter the same discover, snapshot, subscribe, capabilities and execute tests. Keep version-specific translations on the machine. For each operation record provider version, adapter version, OS, session origin, process ownership, proof fixture, observed response and any limitation in `documentation/provider-matrix.md`.
+
+The [T3 importer](PROVIDER_BRIDGE.md#where-each-call-runs) records history for later continuation. Keep imported records read-only until the provider confirms a live binding or the user explicitly resumes the selected conversation. An OpenConnect control transfer cannot overrule a writer held by another local client. Never restore deleted history during import.
 
 | Provider | First proof | Failure boundary |
 | --- | --- | --- |
@@ -121,11 +123,11 @@ Publish `GrantChanged`, `ControlTransferPending`, `ControlChanged`, `Participant
 | --- | --- | --- |
 | V2.01 | V1.19 | Relax pairing limit after validating existing records. Test distinct live destinations with duplicate project names and replacement after revocation. |
 | V2.02 | V2.01 | Add machine selector, health and explicit launch target. Suspend one machine and verify the other continues. |
-| V2.03 | V2.01 | Build adapter conformance fixtures for missing capabilities, repeated IDs, out-of-order events, local resolution and provider restarts. |
-| V2.04 | V2.03 | Probe and implement Codex discovery, history and event translation. Verify existing versus resumed threads. |
-| V2.05 | V2.04 | Add verified Codex actions with native receipts. Demonstrate one follow-up and one rejected stale action. |
-| V2.06 | V2.03 | Probe and implement Claude Code identity, discovery and history. Ensure an explicit session ID survives reconnect. |
-| V2.07 | V2.06 | Add verified Claude actions and capability UI. Demonstrate continuity and reject a different working directory. |
+| V2.03 | V2.01 | Run shared adapter tests for duplicate native IDs across accounts, child events, imported history, unsupported actions and stale callbacks after restart. |
+| V2.04 | V2.03 | Implement the [Codex app-server handshake](PROVIDER_BRIDGE.md#codex), thread list and read, explicit start and resume. Report an active writer without taking over. |
+| V2.05 | V2.04 | Map Codex turn and server request IDs to run and request IDs. Prove a targeted follow-up, an early completion, an interrupt and a rejected stale reply. |
+| V2.06 | V2.03 | Prototype the [local Claude SDK helper](PROVIDER_BRIDGE.md#claude-code). Verify SDK and executable compatibility, discovery, account isolation and exact session resume. Reject mismatched working directories. |
+| V2.07 | V2.06 | Map Claude question and permission callbacks, results and interrupts. Demonstrate a follow-up and fail closed when the helper exits mid-decision. Show only verified controls. |
 | V2.08 | V2.01 | Add memberships, recipient-bound invitations and grants. Test expired invitations and cross-workspace enumeration. |
 | V2.09 | V2.08 | Add scoped activity, presence, comments and assignments. Check notification and history isolation after removal. |
 | V2.10 | V2.08 | Add control generation and bridge fence. Race two transfers, replay a pending transfer and recover after bridge restart. |

@@ -1,5 +1,7 @@
 # T3 Code Architecture: Deep Dive
 
+> Historical notes. The [provider bridge implementation guide](../plan/PROVIDER_BRIDGE.md) traces T3 Code at `111110658a40` and supersedes the driver list, source paths and provider transport assumptions below. Use the [OpenConnect plan](../plan/IMPLEMENTATION_PLAN.md) for the actual stack and release order.
+
 ## What T3 Code Actually Is
 
 T3 Code is **not** an API proxy. It's a **local orchestrator** that spawns CLI/SDK processes for each AI coding agent (Codex, Claude Code, Cursor Agent, Grok, OpenCode) as child processes, communicates with them via **JSON-RPC over stdio** (or SDK async iterators), and exposes a unified WebSocket-based UI on top.

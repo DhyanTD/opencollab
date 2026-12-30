@@ -62,7 +62,9 @@ flowchart TD
 
 The owner registers parent directories locally. Start with bounded scans for Git worktrees and an explicit local mapping for projects without Git. Skip dependency trees and directories outside the root. Resolve symlinks, collapse aliases and fail closed on ambiguity. Recheck directory identity immediately before launch. An opaque project ID travels over the network. Send only an approved display label. Removing a root stops discovery and remote actions for that scope and leaves the local agent running.
 
-Probe an explicitly configured local OpenCode instance using the [OpenCode API reference](https://opencode.ai/docs/build/api) for the installed version. Record the actual endpoint, version, operating system, session origin, test date, sanitized fixture and observed receipt for each capability. Never infer a pending question from punctuation in a chat message.
+Follow the [OpenCode bridge experiment](PROVIDER_BRIDGE.md#opencode) and check the [OpenCode API reference](https://opencode.ai/docs/build/api) against the running server. The Go bridge uses local HTTP calls and server-sent events. Its WebSocket to Elysia carries the normalized OpenConnect protocol. Record the endpoint type, version, operating system, session origin, server ownership, test date, sanitized fixture and observed receipt for each capability. Never infer a pending question from punctuation in a chat message.
+
+Test the configured server first. Reconnecting must preserve pending requests, working directories and permission rules. Verify that closing the dashboard or detaching the bridge leaves external work running. A session created through the bridge on a user-owned server gives the bridge no authority to shut that server down.
 
 | Capability | Required observation | If the probe fails |
 | --- | --- | --- |
@@ -199,9 +201,9 @@ Paths below refer to the runtime layout above. Each row includes its regression 
 | V1.01 | None | Reconcile root tooling, pinned versions and starter build. Record reproducible commands and outstanding setup failures. |
 | V1.02 | V1.01 | Add the shared fixtures, Elysia loopback receiver, foreground Go sender and lost acknowledgement test described above. |
 | V1.03 | V1.02 | Add protocol negotiation, heartbeat, connection generations and bounded reconnect. Reject incompatible clients and delayed frames. |
-| V1.04 | V1.02 | Probe the real OpenCode version locally in disposable projects. Publish the origin-specific capability matrix with sanitized fixtures. |
+| V1.04 | V1.02 | Probe the OpenCode server generation and verify actual session enumeration in disposable projects. Record configured and bridge-owned server results separately. Publish the capability matrix and sanitized fixtures. |
 | V1.05 | V1.04 | Add local root configuration, project discovery and stable mapping. Test symlinks, aliases, revoked roots and duplicate titles. |
-| V1.06 | V1.05, V1.03 | Normalize provider events and snapshots. Add fake provider, filtering, spool and replay. Simulate burst traffic and a lost sequence. |
+| V1.06 | V1.05, V1.03 | Subscribe before snapshot, reconcile active runs, forms and permissions, then normalize filtered events. Test burst traffic, a lost sequence, a child completion and a pending request during reconnect. |
 | V1.07 | V1.02 | Define Drizzle identity and workspace records. After Dhyan's migration, implement Google sign-in, logout and account isolation. |
 | V1.08 | V1.07, V1.03 | Add pairing, single-machine enforcement, device credentials and revocation. Race two confirmations and replay an expired challenge. |
 | V1.09 | V1.08, V1.06 | Persist project bindings, runs, requests, projections, event cursors and outbox atomically. Kill the API after commit and replay. |
@@ -209,10 +211,10 @@ Paths below refer to the runtime layout above. Each row includes its regression 
 | V1.11 | V1.10 | Implement authorized list, snapshot, history and live routes. Insert an event between snapshot and subscription and recover it once. |
 | V1.12 | V1.11 | Replace starter web page with pairing, inbox, session detail and filters. Test keyboard, navigation, offline history and second-account denial. |
 | V1.13 | V1.09 | Add command reservation, local journal, expiry, evidence and status lookup. Inject a crash before and after each provider call. |
-| V1.14 | V1.12, V1.13 | Wire answers and follow-ups through the provider and phone. Race a local answer, double tap and log burst. |
+| V1.14 | V1.12, V1.13 | Route form replies and new prompts separately. Preserve native answer options. Race a local answer, double tap and log burst. |
 | V1.15 | V1.14 | Add one-time permission UI and adapter. Reject modified scope, stale IDs and persistent grants. |
-| V1.16 | V1.14 | Add interrupt and resume. Test a completed run racing stop, lost receipt and unsupported continuation. |
-| V1.17 | V1.14 | Add managed creation from the approved project picker. Race duplicate creation and a changed project binding. |
+| V1.16 | V1.14 | Add interrupt and resume. Test early Stop, completion racing Stop and lost receipts. Reopening conversation history cannot pass the run resume test. |
+| V1.17 | V1.14 | Add managed creation from the approved project picker. Race duplicate creation and a changed binding. Test detach on both configured and bridge-owned servers. |
 | V1.18 | V1.12, V1.15 | Add push registration, outbox delivery and deep links. Test disabled push, expired subscriptions and resolved requests. |
 | V1.19 | V1.16, V1.17, V1.18 | Add redacted diagnostics and operator setup for both hosting modes. Run the full device suite and record supported versions. |
 

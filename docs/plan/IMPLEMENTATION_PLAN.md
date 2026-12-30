@@ -2,7 +2,7 @@
 
 **30 December 2026 · Approved scope · All implementation tasks open**
 
-Start with [V1.01 and V1.02](V1_REMOTE_SESSIONS.md#first-working-connection). Restore a reproducible local toolchain, then send an `AgentStarted` event from Go to Elysia. Drop the connection after the receiver applies it. Replaying the same event must produce one state change. This proof needs neither a database nor real conversation data.
+[V1.01 and V1.02 passed](../../documentation/transport.md#evidence-on-30-december-2026). After a lost acknowledgement, the Go bridge delivered the same synthetic `AgentStarted` event twice. Elysia recorded one event and applied one state change. [V1.03](V1_REMOTE_SESSIONS.md#pull-request-backlog) remains open for protocol negotiation, heartbeat, connection generations and bounded reconnect.
 
 The first useful phone demo comes later. On a laptop running three OpenCode sessions across two projects, answer a question in exactly one session from a phone. Switch networks before the receipt arrives. Verify the result against the laptop and confirm the other sessions continued untouched.
 
@@ -15,6 +15,8 @@ The first useful phone demo comes later. On a laptop running three OpenCode sess
 | M6 | [V2 · Collaboration](V2_COLLABORATION.md) | A second machine and two extra providers have tested capability reports. A reviewer sees only the invited session. Control changes hands safely. |
 | M7 | [V3 · Workflows](V3_WORKFLOWS.md) | Three authoring methods create the same executable workflow. An interrupted execution resumes without repeating successful work. |
 | M8 | [V4 · Distribution and integrations](V4_DISTRIBUTION.md) | A second operator restores an installation. Every integration passes scoped access and revocation tests. |
+
+For V1.04 through V1.06 and V2.03 through V2.07, use the [provider bridge implementation guide](PROVIDER_BRIDGE.md). It maps T3 Code's local adapter calls to OpenConnect tasks and distinguishes reading history, resuming a conversation and controlling a live run. Keep the first Go-to-Elysia transport proof independent of all three providers.
 
 Each row in a release backlog is a proposed pull request. The dependency column identifies earlier rows. Independent work can start once those rows pass. A release gate requires **every row in its release**. Record observed evidence with the task ID. No application build, provider action or release gate has been verified by this planning exercise.
 
@@ -65,6 +67,8 @@ flowchart TD
 ```
 
 The bridge opens the connection. Traffic flows both ways once the API authenticates the machine. The API authorizes each operation and finds the live destination. The bridge has the last word on local policy, project identity and provider capability. A worker cannot bypass that path. Start with one API process and a durable work queue in PostgreSQL. Add cross-process routing when the multi-instance tests require it.
+
+The local protocol ends at the Go bridge. Use HTTP and server-sent events for the OpenCode experiment, bidirectional JSON-RPC over child process pipes for Codex, and a local Claude Agent SDK helper for the Claude experiment. Only typed OpenConnect commands, filtered events and receipts cross the bridge connection. T3 Code is a source reference and adds no runtime dependency.
 
 | Path relative to the repository | Responsibility |
 | --- | --- |
