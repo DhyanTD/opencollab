@@ -11,6 +11,10 @@ export class StartProjection {
 
   constructor(private readonly binding: Binding) {}
 
+  get machineId() {
+    return this.binding.machineId;
+  }
+
   private matches(event: AgentStarted) {
     return (
       event.machineId === this.binding.machineId &&

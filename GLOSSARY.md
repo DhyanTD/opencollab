@@ -12,6 +12,13 @@ The local part of OpenConnect that connects a developer's machine to their codin
 **Machine**:
 A paired installation of the bridge. A developer can have several projects on one machine.
 
+**Connection generation**:
+One period in which a particular bridge connection can report activity for a machine. When a newer connection takes over, the earlier one loses that authority even if it recovers.
+_Avoid_: Session, run
+
+**Stale connection**:
+A bridge connection that has stopped confirming it is reachable. The agent on the machine may still be running.
+
 **Approved root**:
 A parent directory the developer has selected on a machine for project discovery.
 _Avoid_: Project

@@ -1,0 +1,6 @@
+{
+  "hello": { "type": "Hello", "machineId": "m_1", "versions": [1] },
+  "ready": { "type": "Ready", "version": 1, "generation": "g_1", "heartbeatMs": 15000 },
+  "heartbeat": { "type": "Heartbeat", "version": 1, "generation": "g_1", "sequence": 1 },
+  "ack": { "type": "Ack", "version": 1, "generation": "g_1", "eventId": "evt_1", "streamId": "A_1", "through": 1 }
+}
